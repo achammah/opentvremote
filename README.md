@@ -1,94 +1,130 @@
-# opentvremote
+<p align="center">
+  <img src="docs/media/banner.webp" width="100%" alt="opentvremote: a finger moves on the trackpad of a phone, and the choice on a TV moves with it">
+</p>
 
-Your iPhone has an Apple TV remote built in. This program makes a TV of another brand show up in it. You choose the TV on the iPhone, type a code once, and the remote works: buttons, trackpad, volume, and the keyboard.
+<h3 align="center">Your iPhone already has a TV remote. Use it on a TV that is not Apple’s.</h3>
 
-No app on the phone, no account, no service on the internet. It is plain JavaScript for Node, with no package to install.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FF4310?style=flat-square" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/packages_to_install-0-FFD400?style=flat-square" alt="No packages to install">
+  <img src="https://img.shields.io/badge/node-4.4_and_newer-1A0B5E?style=flat-square" alt="Node 4.4 and newer">
+  <img src="https://img.shields.io/badge/internet_service-none-00A88A?style=flat-square" alt="No internet service">
+</p>
 
-## State of this copy
+<p align="center">
+  <a href="#try-it-in-one-minute">Try it</a> ·
+  <a href="#control-a-samsung-tv">Samsung TV</a> ·
+  <a href="#put-it-inside-your-own-tv-app">Your own TV app</a> ·
+  <a href="#add-another-brand">Another brand</a> ·
+  <a href="#what-works-today">What works today</a>
+</p>
 
-It is complete, but young. The trackpad was written new for it: how far a finger goes for one step was set from recordings of one person with one iPhone, and nobody has tried it on a TV yet. Where each value comes from is in [lib/NOTES.md](lib/NOTES.md).
+Every iPhone has an Apple TV remote in Control Center. **opentvremote** makes another TV appear in its list. Choose the TV, type a code once, and swipe.
 
-## What was tried, and what was not
+- **Nothing to install on the phone.** It is the remote Apple put there.
+- **Nothing leaves your home.** No account, no cloud. The phone talks to it over an encrypted connection on your Wi-Fi.
+- **Nothing to download but this.** Plain JavaScript, ciphers included, small enough to run inside a TV of 2017.
 
-| Part | On a real TV and iPhone | On a computer |
-|---|---|---|
-| Pairing with the code | yes | yes |
-| Typing from the iPhone's keyboard | yes | yes |
-| What the iPhone's buttons send | yes, recorded | yes |
-| The trackpad, written new | no, never | yes, with recordings and made-up swipes |
-| Everything else | not proven | yes, with a scripted phone and a stand-in TV |
+## Try it in one minute
 
-The one TV that was tried is a Samsung Frame of 2017 (Tizen 3.0). Samsung is the only brand with a driver. Other brands need one: see [drivers/README.md](drivers/README.md).
+No TV needed. You need [Node](https://nodejs.org) and an iPhone on the same Wi-Fi.
 
-## What you need
+```sh
+git clone https://github.com/achammah/opentvremote.git
+cd opentvremote
+node run.js --name "Test TV"
+```
 
-- An iPhone with the Apple TV remote in Control Center.
-- Node. Tested with 4.4.3, which a TV of 2017 has, and with 24.
-- One of these two, on the same network as the iPhone:
-  - a computer at home that is always on, or
-  - the TV itself, if it is a Samsung with Tizen: see [docs/tizen.md](docs/tizen.md).
+Open the remote on the iPhone, choose **Test TV** and type the code from your terminal. Swipe and press: each move is printed.
 
-## Try it without a TV
+## What each control does
 
-    node run.js --name "Test TV"
+<img src="docs/media/map.webp" width="100%" alt="Swipe moves, a press is OK, Back is back, the TV button is home, Volume is the TV's volume, the keyboard types into your own TV app">
 
-Open the remote on the iPhone, choose "Test TV", and type the code that the program prints. Each press is printed. No TV gets anything.
+Skip 10 seconds, subtitles and the keyboard need [your own TV app](#put-it-inside-your-own-tv-app), because a TV gives no other program its video or its text field.
 
-## Use it with a Samsung TV
+## Control a Samsung TV
 
-    node run.js --driver samsung --host <address of the TV> --name "Living room" --state <file>
+Run it on a computer that stays on:
 
-1. Choose "Living room" in the iPhone's remote and type the code that the program prints.
-2. Press OK on the iPhone. The TV asks once whether to allow "iPhone remote". Allow it with the TV's own remote.
-3. That is all. `--state` keeps the pairing and the TV's permission for the next start.
+```sh
+node run.js --driver samsung --host <address of the TV> --name "Living room" --state remote.json
+```
 
-If you refused by mistake, hold the TV button on the iPhone: the TV asks again.
+1. Choose **Living room** on the iPhone and type the code.
+2. Press OK once. The TV asks about "iPhone remote": allow it with the TV's own remote.
+3. Done. `remote.json` keeps the pairing for the next start.
 
-The file given with `--state` holds secret keys. Keep it where nobody else reads it. To forget everything, stop the program and delete the file.
+> [!IMPORTANT]
+> `remote.json` holds secret keys. Keep it private. To forget everything, stop the program and delete the file.
 
-## The buttons
+Refused by mistake? Hold the TV button on the iPhone, and the TV asks again.
 
-| On the iPhone | On the TV |
-|---|---|
-| OK, Back | OK, Back |
-| Trackpad | arrow keys |
-| TV button | home |
-| Play/Pause | play |
-| Volume, mute | the same |
-| Skip 10 s, subtitles | only with your own page |
-| Keyboard | only with your own page, or a driver that knows the TV's text field |
+## Put it inside your own TV app
 
-## Your own page or app
+This is where it is at its best. The program runs in the background of your Samsung app, with no computer. Your app gets swipes with their glide, presses, skip, subtitles and typed text. It tells the iPhone what plays.
 
-An app page on the same device can take part. While it is in front it gets the moves, the buttons and the typed text, and it tells the iPhone what plays. See [docs/page.md](docs/page.md). A small page to look at:
+- [docs/page.md](docs/page.md): how your page receives the moves
+- [docs/tizen.md](docs/tizen.md): how to pack it in a Samsung app
+- [example/index.html](example/index.html): a small page to start from
 
-    node run.js --page mytoken
-    open example/index.html#mytoken
-
-## Limits
-
-- The iPhone and the program must be on the same network.
-- The iPhone shows the TV as an Apple TV. Apple can change how its remote talks at any time, and then this stops working.
-- A Samsung TV that is off is not turned on.
-- Port 49153 is for the iPhone, 8822 for the status, 8823 for a page on the same device. The status never tells the pairing code or a text to another device.
+```sh
+node run.js --page mytoken
+open "example/index.html#mytoken"
+```
 
 ## How it works
 
-1. `lib/mdns.js` announces the TV on the network, as an Apple TV does.
-2. `lib/companion.js` pairs with the iPhone and opens an encrypted connection. The ciphers are in `lib/`, checked against published test values.
-3. `lib/remote.js` decides who gets a press: the page in front, or the TV.
-4. A driver in `drivers/` turns it into what the TV understands.
+<img src="docs/media/how.webp" width="100%" alt="The iPhone sends an encrypted message to opentvremote, which sends the TV's own keys to the TV">
 
-Everything in `lib/` knows no brand of TV.
+| Step | File |
+|---|---|
+| Announce the TV on the network, as an Apple TV does | `lib/mdns.js` |
+| Pair with the iPhone and open the encrypted connection | `lib/companion.js` |
+| Turn a finger into steps and glides | `lib/trackpad.js` |
+| Decide who gets a press: your app, or the TV | `lib/remote.js` |
+| Say it in the words of one brand | `drivers/` |
+
+## Add another brand
+
+Samsung is the only brand today. A brand is **one file with four functions**: `key`, `ask`, `state` and `stop`. Pairing, trackpad and keyboard stay the same. Start from [drivers/README.md](drivers/README.md). LG, Sony, Philips and Android TV are open for you.
+
+## What works today
+
+It is young. This is what was used for real, with one iPhone and one Samsung Frame of 2017.
+
+| | On the real TV | In the tests |
+|---|:---:|:---:|
+| Pairing with a code | ✅ | ✅ |
+| Swipes, OK and Back inside a TV app | ✅ | ✅ |
+| Typing into a TV app | ✅ | ✅ |
+| Play/Pause, skip and subtitles in a TV app | not confirmed | ✅ |
+| A computer that drives the whole TV | not tried | ✅ |
+| The app itself opening the TV's home menu | ❌ | ✅ |
+
+The ❌: that TV closes the connection when the program runs on the TV itself. From a computer, the TV answers.
+
+**Also good to know**
+
+- The phone and the program must be on the same network.
+- A TV that is off is not turned on.
+- Apple can change its remote at any time, and then this stops working.
+- Ports: 49153 for the iPhone, 8822 for the status, 8823 for a page on the same device.
 
 ## Tests
 
-    node test/all.js
+```sh
+node test/all.js
+```
 
-They use 127.0.0.1 only, need no TV and no iPhone, and take about 5 minutes. `openssl` must be installed.
+About 5 minutes. No TV and no iPhone; `openssl` must be installed.
 
-## Credits and licence
+## Thanks
 
-MIT, see [LICENSE](LICENSE). It stands on the work of pyatv, atvr4samsung, open-appleremote, srptools and TweetNaCl: see [CREDITS.md](CREDITS.md).
+This stands on [pyatv](https://github.com/postlund/pyatv), [atvr4samsung](https://github.com/vb3/atvr4samsung), [open-appleremote](https://github.com/a-funk/open-appleremote), [srptools](https://github.com/idlesign/srptools) and [TweetNaCl](https://tweetnacl.cr.yp.to/). What comes from each is in [CREDITS.md](CREDITS.md), and how the trackpad was written in [lib/NOTES.md](lib/NOTES.md).
 
-Apple, Apple TV, iPhone and Siri are trademarks of Apple Inc. Samsung and Tizen are trademarks of their owners. This project has no connection to Apple or Samsung, and neither has approved it.
+## Licence
+
+[MIT](LICENSE).
+
+<sub>Apple, Apple TV and iPhone are trademarks of Apple Inc. Samsung and Tizen are trademarks of their owners. This project has no connection to Apple or Samsung, and neither has approved it.</sub>
