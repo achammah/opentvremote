@@ -1,0 +1,10 @@
+{
+  "name": "opentvremote",
+  "version": "0.1.0",
+  "description": "Makes a TV show up in the Apple TV remote of an iPhone",
+  "license": "MIT",
+  "private": true,
+  "main": "receiver.js",
+  "scripts": { "start": "node run.js", "test": "node test/all.js" },
+  "engines": { "node": ">=4.4" }
+}

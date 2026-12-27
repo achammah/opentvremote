@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remote example</title>
+<style>
+  body { background: #111; color: #eee; font: 20px sans-serif; margin: 40px; }
+  #tiles { display: flex; flex-wrap: wrap; width: 660px; }
+  #tiles div { background: #333; border-radius: 8px; height: 90px; margin: 10px; width: 140px; }
+  #tiles div.on { background: #eee; }
+  #code { font-size: 60px; }
+  input { font-size: 20px; padding: 8px; }
+  pre { color: #aaa; }
+</style>
+</head>
+<body>
+<p id="state">Connecting...</p>
+<p id="code"></p>
+<div id="tiles"></div>
+<p><input id="field" placeholder="Press OK, then type on the iPhone"></p>
+<pre id="log"></pre>
+<script>
+/* Moves a tile with the iPhone's remote. The token is what follows # in the address. Plain ES5: it also runs on an old TV. */
+(function () {
+  var base = 'http://127.0.0.1:' + (/[?&]port=(\d+)/.exec(location.search) || [0, 8823])[1];
+  var token = encodeURIComponent(location.hash.slice(1));
+  var tiles = document.getElementById('tiles');
+  var field = document.getElementById('field');
+  var lines = [];
+  var at = 0;
+  var boot = '';
+  var last = 0;
+  var i;
+
+  function show(id, text) { document.getElementById(id).textContent = text; }
+  function choose(n) {
+    if (n < 0 || n >= tiles.children.length) { return; }
+    tiles.children[at].className = '';
+    at = n;
+    tiles.children[at].className = 'on';
+  }
+  function request(method, target, body, done) {
+    var r = new XMLHttpRequest();
+    r.open(method, base + target);
+    r.onload = function () { done(r.status, r.responseText); };
+    r.onerror = function () { done(0, ''); };
+    r.send(body);
+  }
+  function tell(fields) { request('POST', '/state?token=' + token, JSON.stringify(fields), function () {}); }
+  function open(is) {
+    if (is) { field.focus(); } else { field.blur(); }
+    tell({ field: { open: is, text: field.value } });
+  }
+
+  function act(e) {
+    if (e.type === 'move') { choose(at + { left: -1, right: 1, up: -4, down: 4 }[e.dir]); }
+    if (e.type === 'press' && e.name === 'ok') { open(true); }
+    if (e.type === 'press' && e.name === 'back') { open(false); }
+    if (e.type === 'text') { field.value = e.text; }
+    if (e.type === 'submit') { open(false); }
+    if (e.type === 'code') { show('code', e.code || ''); return; }
+    lines.unshift(JSON.stringify(e));
+    lines.length = Math.min(lines.length, 12);
+    show('log', lines.join('\n'));
+  }
+
+  function next() {
+    request('GET', '/events?token=' + token + '&boot=' + boot + '&after=' + last, null, function (status, body) {
+      var said;
+      if (status !== 200) {
+        show('state', status === 403 ? 'Wrong token: put it after # in the address.' : 'The program does not answer.');
+        setTimeout(next, 2000);
+        return;
+      }
+      show('state', 'Connected. Use the remote on your iPhone.');
+      said = JSON.parse(body);
+      last = said.last;
+      if (said.boot !== boot) {
+        boot = said.boot;
+        tell({ front: !document.hidden, video: null, field: { open: false } });
+      } else {
+        said.events.forEach(act);
+      }
+      next();
+    });
+  }
+
+  for (i = 0; i < 12; i += 1) { tiles.appendChild(document.createElement('div')); }
+  choose(0);
+  document.addEventListener('visibilitychange', function () { tell({ front: !document.hidden }); });
+  field.addEventListener('input', function () { tell({ field: { open: true, text: field.value } }); });
+  next();
+}());
+</script>
+</body>
+</html>
