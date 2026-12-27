@@ -125,6 +125,6 @@ This stands on [pyatv](https://github.com/postlund/pyatv), [atvr4samsung](https:
 
 ## Licence
 
-[MIT](LICENSE). Made by [achammah](https://github.com/achammah).
+[MIT](LICENSE). Made by [Assem Chammah](https://github.com/achammah).
 
 <sub>Apple, Apple TV and iPhone are trademarks of Apple Inc. Samsung and Tizen are trademarks of their owners. This project has no connection to Apple or Samsung, and neither has approved it.</sub>

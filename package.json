@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Makes a TV show up in the Apple TV remote of an iPhone",
   "license": "MIT",
-  "author": "achammah (https://github.com/achammah)",
+  "author": "Assem Chammah (https://github.com/achammah)",
   "repository": "github:achammah/opentvremote",
   "private": true,
   "main": "receiver.js",
